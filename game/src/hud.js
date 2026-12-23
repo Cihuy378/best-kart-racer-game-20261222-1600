@@ -47,10 +47,10 @@ export function drawHud(ctx, game) {
   text(ctx, "/ 8", 1280 - 52, 88, 26, "#cdbcf5", "center");
 
   // Race clock + best lap under the lap panel.
-  panel(ctx, 22, 118, 196, 62);
+  panel(ctx, 22, 118, 196, 84);
   text(ctx, "TIME", 42, 138, 15, TEAL);
-  text(ctx, formatTime(raceTime), 42, 162, 25, INK);
-  if (game.bestLap) text(ctx, `best ${formatTime(game.bestLap)}`, 200, 162, 15, GOLD, "right", 700);
+  text(ctx, formatTime(raceTime), 42, 164, 25, INK);
+  if (game.bestLap) text(ctx, `best lap ${formatTime(game.bestLap)}`, 42, 190, 15, GOLD, "left", 700);
 
   drawItemSlot(ctx, game);
   drawMinimap(ctx, game);
@@ -183,7 +183,7 @@ export function drawCountdown(ctx, count) {
 
 export function drawTitle(ctx, game) {
   // Title card over the live grid: the karts stay visible behind it.
-  panel(ctx, 56, 84, 560, 330, 26);
+  panel(ctx, 56, 84, 560, 392, 26);
   text(ctx, "🏮 LANTERN LOOP", 92, 150, 54, GOLD);
   text(ctx, "GRAND PRIX", 92, 206, 54, INK);
   text(ctx, "Eight karts. Three laps. One festival dusk.", 92, 254, 22, TEAL, "left", 700);
@@ -196,13 +196,13 @@ export function drawTitle(ctx, game) {
   lines.forEach((line, i) => text(ctx, line, 92, 300 + i * 30, 19, "#e8ddff", "left", 700));
   const pulse = 0.65 + Math.sin(game.time * 4) * 0.35;
   ctx.globalAlpha = pulse;
-  text(ctx, "Press ENTER to race", 92, 452, 28, CORAL);
+  text(ctx, "Press ENTER to race", 92, 446, 28, CORAL);
   ctx.globalAlpha = 1;
   // Grid card, bottom-left: who you are up against.
-  panel(ctx, 56, 720 - 196, 300, 172, 20);
-  text(ctx, "STARTING GRID", 80, 720 - 168, 17, TEAL);
+  panel(ctx, 56, 720 - 208, 300, 184, 20);
+  text(ctx, "STARTING GRID", 80, 720 - 180, 17, TEAL);
   game.order.forEach((kart, i) => {
-    const y = 720 - 140 + i * 19;
+    const y = 720 - 152 + i * 17;
     ctx.fillStyle = kart.body;
     ctx.beginPath();
     ctx.arc(92, y, 7, 0, 6.29);

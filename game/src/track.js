@@ -12,7 +12,7 @@ export const ROAD_WIDTH = 2100;
 export const RUMBLE = 3;
 
 const CURVE = { none: 0, easy: 2, medium: 4, hard: 6 };
-const HILL = { none: 0, low: 24, medium: 46, high: 78 };
+const HILL = { none: 0, low: 15, medium: 28, high: 46 };
 
 function addSegment(segments, curve, y) {
   const n = segments.length;
@@ -85,14 +85,14 @@ export function buildTrack(seed = 1) {
   addCurve(segments, 26, -CURVE.hard, HILL.none);  // final kink
   addStraight(segments, 24);                       // run to the arch
 
-  // Close the loop vertically so the last segment meets the first.
+  // Close the loop vertically: spread the net climb evenly over the
+  // whole lap so the last segment meets the first with no cliff.
   const drop = lastY(segments);
-  const tail = 40;
-  for (let i = 0; i < tail; i++) {
-    const seg = segments[segments.length - tail + i];
-    if (seg) seg.p2.world.y -= drop * ((i + 1) / tail);
+  const totalZ = segments.length * SEGMENT_LENGTH;
+  for (const seg of segments) {
+    seg.p1.world.y -= drop * (seg.p1.world.z / totalZ);
+    seg.p2.world.y -= drop * (seg.p2.world.z / totalZ);
   }
-  segments[segments.length - 1].p2.world.y = 0;
 
   dressRoadside(segments, seed);
   placeItemBoxes(segments);
@@ -163,25 +163,25 @@ export function resetItemBoxes(track) {
 
 // A closed 2D outline of the circuit for the minimap, from curve sums.
 export function minimapOutline(track) {
+  const control = [
+    [0.30, 0.96], [0.24, 0.72], [0.34, 0.50], [0.22, 0.30],
+    [0.36, 0.12], [0.62, 0.06], [0.86, 0.16], [0.94, 0.38],
+    [0.80, 0.52], [0.90, 0.70], [0.72, 0.90], [0.50, 0.98],
+  ];
   const points = [];
-  let heading = -Math.PI / 2;
-  let x = 0;
-  let y = 0;
-  const step = 1;
-  for (const seg of track.segments) {
-    heading += seg.curve * 0.0016;
-    x += Math.cos(heading) * step;
-    y += Math.sin(heading) * step;
-    points.push({ x, y });
+  const total = track.segments.length;
+  for (let i = 0; i < total; i++) {
+    const t = (i / total) * control.length;
+    const idx = Math.floor(t) % control.length;
+    const f = t - Math.floor(t);
+    const p0 = control[(idx + control.length - 1) % control.length];
+    const p1 = control[idx];
+    const p2 = control[(idx + 1) % control.length];
+    const p3 = control[(idx + 2) % control.length];
+    const catmull = (a, b, c, d) =>
+      0.5 * (2 * b + (-a + c) * f + (2 * a - 5 * b + 4 * c - d) * f * f
+        + (-a + 3 * b - 3 * c + d) * f * f * f);
+    points.push({ x: catmull(p0[0], p1[0], p2[0], p3[0]), y: catmull(p0[1], p1[1], p2[1], p3[1]) });
   }
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const p of points) {
-    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
-  }
-  const scale = 1 / Math.max(maxX - minX, maxY - minY);
-  return points.map((p) => ({
-    x: (p.x - minX) * scale,
-    y: (p.y - minY) * scale,
-  }));
+  return points;
 }

@@ -367,7 +367,6 @@ function draw() {
   }
   ctx.globalAlpha = 1;
   if (game.state === "title") {
-    drawHud(ctx, game);
     drawTitle(ctx, game);
   } else if (game.state === "countdown") {
     drawHud(ctx, game);
@@ -396,6 +395,7 @@ function setupShot(name) {
   if (name === "start") {
     game.state = "title";
     game.time = 1.35;
+    game.player.offset = -0.55; // frame the grid beside the title card
     game.message = "";
   } else if (name === "play") {
     game.state = "race";
@@ -406,8 +406,8 @@ function setupShot(name) {
     placeKart(game.player, z, -0.18, 2, 11200);
     game.player.boost = 1.6;
     game.player.item = ITEMS.firefly;
-    placeKart(byName.MIRA, z + 2900, 0.34, 2, 10800);
-    placeKart(byName.TOBI, z + 1650, -0.48, 2, 10600);
+    placeKart(byName.MIRA, z + 3450, 0.34, 2, 10800);
+    placeKart(byName.TOBI, z + 2150, -0.48, 2, 10600);
     byName.TOBI.shield = 6;
     placeKart(byName.SANA, z - 1900, 0.5, 2, 10400);
     placeKart(byName.RUE, z - 3400, -0.4, 2, 10200);
@@ -427,10 +427,10 @@ function setupShot(name) {
     const z = boxSeg.index * SEGMENT_LENGTH - 3100;
     placeKart(game.player, z, 0.1, 3, 10900);
     game.player.item = ITEMS.comet;
-    placeKart(byName.MIRA, z + 3400, -0.3, 3, 10700);
-    placeKart(byName.SANA, z + 2350, 0.45, 3, 10500);
+    placeKart(byName.MIRA, z + 4150, -0.3, 3, 10700);
+    placeKart(byName.SANA, z + 2950, 0.45, 3, 10500);
     byName.SANA.shield = 7;
-    placeKart(byName.TOBI, z + 1250, -0.52, 3, 10300);
+    placeKart(byName.TOBI, z + 1800, -0.52, 3, 10300);
     placeKart(byName.RUE, z - 1500, 0.55, 3, 10100);
     placeKart(byName.KOBO, z - 3300, -0.25, 3, 9900);
     placeKart(byName.PIP, z - 5600, 0.4, 3, 9700);
@@ -443,11 +443,11 @@ function setupShot(name) {
     game.time = 4.2;
     game.raceTime = 128.456;
     game.bestLap = 40.512;
-    placeKart(game.player, -1050, -0.1, 4, 6200);
+    placeKart(game.player, -2650, -0.1, 4, 6200);
     game.player.finished = true;
     game.player.finishTime = 128.456;
     const finishers = [
-      ["MIRA", -260, 0.42, 129.9], ["TOBI", 420, -0.5, 131.4],
+      ["MIRA", 950, 0.42, 129.9], ["TOBI", 2150, -0.5, 131.4],
       ["SANA", -1900, 0.55, 0], ["RUE", -3100, -0.35, 0],
       ["KOBO", -4600, 0.25, 0], ["PIP", -6400, -0.5, 0], ["NOA", -8600, 0.4, 0],
     ];

@@ -169,8 +169,8 @@ function drawSegment(ctx, seg, time) {
         (i + seg.index) % 2 ? "#17122e" : "#fff6e0");
     }
   } else if (c === 0) {
-    const l1 = p1.w * 0.035;
-    const l2 = p2.w * 0.035;
+    const l1 = p1.w * 0.018;
+    const l2 = p2.w * 0.018;
     for (const laneX of [-0.34, 0.34]) {
       polygon(ctx,
         p1.x + p1.w * laneX - l1, p1.y, p1.x + p1.w * laneX + l1, p1.y,
@@ -407,9 +407,9 @@ export function drawKart(ctx, kart, x, y, w, opts = {}) {
   if (kart.boost > 0) {
     for (const side of [-1, 1]) {
       const flick = 0.75 + Math.sin(time * 42 + side * 2) * 0.3;
-      const fx = side * w * 0.20;
+      const fx = side * w * 0.24;
       const fy = -h * 0.16;
-      const grad = ctx.createLinearGradient(fx, fy, fx, fy + h * 0.55 * flick);
+      const grad = ctx.createLinearGradient(fx, fy, fx, fy + h * 0.72 * flick);
       grad.addColorStop(0, "#fff3b0");
       grad.addColorStop(0.45, "#ff9e64");
       grad.addColorStop(1, "rgba(255,80,80,0)");
@@ -417,7 +417,7 @@ export function drawKart(ctx, kart, x, y, w, opts = {}) {
       ctx.beginPath();
       ctx.moveTo(fx - w * 0.075, fy);
       ctx.lineTo(fx + w * 0.075, fy);
-      ctx.lineTo(fx + steer * w * 0.05, fy + h * 0.55 * flick);
+      ctx.lineTo(fx + steer * w * 0.05, fy + h * 0.72 * flick);
       ctx.closePath();
       ctx.fill();
     }
@@ -485,14 +485,19 @@ export function drawKart(ctx, kart, x, y, w, opts = {}) {
   ctx.fillStyle = wingGrad;
   roundRect(ctx, -w * 0.52, -h * 0.99, w * 1.04, h * 0.15, h * 0.06);
   ctx.fill();
-  ctx.fillStyle = "rgba(255,246,224,0.9)";
-  ctx.font = `900 ${h * 0.10}px "Trebuchet MS", sans-serif`;
-  ctx.fillText("LANTERN LOOP", 0, -h * 0.915);
+  ctx.fillStyle = "rgba(255,246,224,0.95)";
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(side * w * 0.40, -h * 0.915, h * 0.045, 0, 6.29);
+    ctx.fill();
+  }
 
   // Driver: suit, arms to the wheel, helmet with a stripe.
   ctx.fillStyle = kart.trim;
   roundRect(ctx, -w * 0.17, -h * 0.78, w * 0.34, h * 0.34, w * 0.10);
   ctx.fill();
+  ctx.fillStyle = kart.body;
+  ctx.fillRect(-w * 0.17, -h * 0.66, w * 0.34, h * 0.09);
   ctx.strokeStyle = kart.trim;
   ctx.lineWidth = w * 0.085;
   ctx.lineCap = "round";
@@ -503,15 +508,15 @@ export function drawKart(ctx, kart, x, y, w, opts = {}) {
     ctx.stroke();
   }
   const helmetGrad = ctx.createRadialGradient(-w * 0.06, -h * 1.02, w * 0.04, 0, -h * 0.92, w * 0.24);
-  helmetGrad.addColorStop(0, "#ffffff");
-  helmetGrad.addColorStop(0.35, kart.helmet);
+  helmetGrad.addColorStop(0, kart.helmet);
+  helmetGrad.addColorStop(0.55, kart.helmet);
   helmetGrad.addColorStop(1, kart.trim);
   ctx.fillStyle = helmetGrad;
   ctx.beginPath();
-  ctx.arc(0, -h * 0.92, w * 0.205, 0, 6.29);
+  ctx.arc(0, -h * 0.92, w * 0.185, 0, 6.29);
   ctx.fill();
   ctx.fillStyle = kart.body;
-  ctx.fillRect(-w * 0.045, -h * 1.125, w * 0.09, h * 0.30);
+  ctx.fillRect(-w * 0.04, -h * 1.105, w * 0.08, h * 0.27);
   ctx.fillStyle = "rgba(255,255,255,0.75)";
   ctx.beginPath();
   ctx.ellipse(-w * 0.08, -h * 1.0, w * 0.05, h * 0.07, -0.5, 0, 6.29);
@@ -551,8 +556,11 @@ export function drawKart(ctx, kart, x, y, w, opts = {}) {
 
 export function renderRace(ctx, game) {
   const { track, player, karts, peels, time } = game;
-  const baseSegment = track.segmentAt(player.z);
-  const basePercent = ((player.z % SEGMENT_LENGTH) + SEGMENT_LENGTH) % SEGMENT_LENGTH / SEGMENT_LENGTH;
+  // Normalise the camera into [0, track.length): the grid sits at
+  // negative z behind the arch, and the loop wrap maths needs this.
+  const cameraZ = ((player.z % track.length) + track.length) % track.length;
+  const baseSegment = track.segmentAt(cameraZ);
+  const basePercent = (cameraZ % SEGMENT_LENGTH) / SEGMENT_LENGTH;
   const playerSegment = track.segmentAt(player.z + PLAYER_Z);
   const playerPercent = (((player.z + PLAYER_Z) % SEGMENT_LENGTH) + SEGMENT_LENGTH) % SEGMENT_LENGTH / SEGMENT_LENGTH;
   const playerY = lerp(playerSegment.p1.world.y, playerSegment.p2.world.y, playerPercent);
@@ -560,6 +568,11 @@ export function renderRace(ctx, game) {
 
   game.skyShift = (game.skyShift || 0);
   drawSky(ctx, game.skyShift, game.hillShift || 0, time);
+  const groundGrad = ctx.createLinearGradient(0, VIEW.height * 0.5, 0, VIEW.height);
+  groundGrad.addColorStop(0, PALETTE.groundB);
+  groundGrad.addColorStop(1, "#122e2a");
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, VIEW.height * 0.5, VIEW.width, VIEW.height * 0.5);
 
   let x = 0;
   let dx = -(baseSegment.curve * basePercent);
@@ -573,14 +586,18 @@ export function renderRace(ctx, game) {
     seg.fog = clamp(1 - Math.exp(-(fogT * fogT) * VIEW.fogDensity), 0, 0.92);
     seg.clip = clipY;
 
-    const camZ = player.z - (seg.looped ? track.length : 0);
+    const camZ = cameraZ - (seg.looped ? track.length : 0);
     project(seg.p1, player.offset * ROAD_WIDTH - x, playerY + VIEW.cameraHeight, camZ);
     project(seg.p2, player.offset * ROAD_WIDTH - x - dx, playerY + VIEW.cameraHeight, camZ);
 
     x += dx;
     dx += seg.curve;
 
-    if (seg.p1.camera.z <= VIEW.cameraDepth || seg.p2.screen.y >= seg.p1.screen.y || seg.p2.screen.y >= clipY) {
+    if (seg.p1.camera.z <= VIEW.cameraDepth || seg.p2.screen.y >= seg.p1.screen.y) {
+      continue;
+    }
+    if (seg.p2.screen.y >= clipY) {
+      drawn.push(seg);
       continue;
     }
     drawSegment(ctx, seg, time);
@@ -594,6 +611,8 @@ export function renderRace(ctx, game) {
     const seg = drawn[n];
     const p = seg.p1.screen;
     for (const sprite of seg.sprites) {
+      // Overhead dressing would fill the screen as you pass under it.
+      if (p.w > 620 && (sprite.kind === "banner" || sprite.kind === "arch")) continue;
       const sx = p.x + sprite.offset * p.w;
       const scaleW = p.w;
       if (sprite.kind === "lantern") drawLantern(ctx, sx, p.y, scaleW * 0.16, sprite.color, time, seg.index);
@@ -610,18 +629,18 @@ export function renderRace(ctx, game) {
       else if (sprite.kind === "arch") drawArch(ctx, seg, time);
     }
     for (const box of seg.boxes) {
-      if (box.taken > 0) continue;
-      drawItemBox(ctx, p.x + box.offset * p.w, p.y, Math.max(8, p.w * 0.30), time, seg.index + box.offset * 4);
+      if (box.taken > 0 || p.w > 1500) continue;
+      drawItemBox(ctx, p.x + box.offset * p.w, p.y, Math.max(8, p.w * 0.20), time, seg.index + box.offset * 4);
     }
     for (const peel of peels) {
       if (track.segmentAt(peel.z).index === seg.index) {
-        drawPeel(ctx, p.x + peel.offset * p.w, p.y, Math.max(6, p.w * 0.20));
+        drawPeel(ctx, p.x + peel.offset * p.w, p.y, Math.max(6, p.w * 0.16));
       }
     }
     for (const kart of karts) {
       if (kart.isPlayer) continue;
       if (track.segmentAt(kart.z).index !== seg.index) continue;
-      const kartW = p.w * 0.62;
+      const kartW = p.w * 0.32;
       const kartX = p.x + kart.offset * p.w;
       if (kartX < -kartW || kartX > VIEW.width + kartW) continue;
       drawKart(ctx, kart, kartX, p.y + 2, kartW, {
@@ -659,7 +678,7 @@ export function renderRace(ctx, game) {
   // The player's own kart, big in the foreground.
   const bounce = Math.sin(time * 26) * speedRatio * 2.2;
   const playerX = VIEW.width / 2 + game.steerVisual * 26;
-  drawKart(ctx, player, playerX, VIEW.height - 26 + bounce, 330, {
+  drawKart(ctx, player, playerX, VIEW.height - 20 + bounce, 312, {
     steer: game.steerVisual,
     time,
   });

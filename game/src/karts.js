@@ -34,7 +34,7 @@ export function makeKart(index, gridSlot) {
     aggression: racer.aggression,
     isPlayer: index === 0,
     // Grid: two columns behind the arch, player starts last for drama.
-    z: -gridSlot * SEGMENT_LENGTH * 1.6,
+    z: -gridSlot * SEGMENT_LENGTH * 5.5,
     offset: gridSlot % 2 === 0 ? -0.42 : 0.42,
     speed: 0,
     lap: 1,
