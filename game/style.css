@@ -1,0 +1,33 @@
+/* Lantern Loop Grand Prix — page shell. The game itself is one canvas. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #14102e;
+  background-image: radial-gradient(1200px 600px at 50% -10%, #3b2a6d 0%, #14102e 60%);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: #ffe9c9;
+}
+#stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 10px;
+  padding: 12px;
+}
+#screen {
+  width: min(1280px, 98vw);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 4px #2a1e52, 0 0 44px rgba(255, 170, 80, 0.25);
+  background: #241a4d;
+}
+#hint {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #cdbcf5;
+  text-align: center;
+}
